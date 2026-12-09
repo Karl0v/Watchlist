@@ -1,0 +1,145 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#111111"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Red Eyes"/>
+<link rel="manifest" href="manifest.json"/><link rel="apple-touch-icon" href="icon-180.png"/><title>Red Eyes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#111;color:#eee;-webkit-tap-highlight-color:transparent}
+.w{max-width:900px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 12px 96px}
+.r{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+input,select,button{font:16px inherit;background:#222;color:#eee;border:1px solid #444;border-radius:8px;padding:8px 10px;min-height:38px}
+input{flex:1;min-width:110px}button{cursor:pointer}.p{background:#2b6cb0;border-color:#2b6cb0}.on{background:#2e7d32;border-color:#2e7d32}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.c{background:#1b1b1b;border:1px solid #333;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.c img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#000}.b{padding:8px;display:flex;flex-direction:column;gap:5px;flex:1}
+.b button{font-size:14px;padding:6px 8px;min-height:34px}.m{font-size:13px;color:#aaa}
+.mbg{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:12px;z-index:9}.mbg.open{display:flex}
+.mb{background:#1b1b1b;border:1px solid #444;border-radius:10px;max-width:720px;width:100%;max-height:85vh;overflow:auto;padding:12px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}
+.pc{display:flex;gap:8px;background:#242424;padding:6px;border-radius:8px}.pc img{width:56px;height:80px;object-fit:cover;border-radius:4px}
+details{background:#181818;border-radius:8px;padding:6px 10px}summary{cursor:pointer;padding:6px 0}
+.hd{display:flex;align-items:center;gap:10px}.ttl{font-size:24px;color:#e01616;text-shadow:0 0 10px #e0161699;letter-spacing:1px}.hd #syncBtn{margin-left:auto}
+.logo{width:56px;height:30px;filter:drop-shadow(0 0 5px #e01616)}.v{margin-top:6px}#sr:empty::before{content:"Введіть назву й натисніть «Знайти»";color:#666;grid-column:1/-1;padding:8px 0}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#161616;border-top:1px solid #333;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav button{flex:1;border:0;border-radius:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:20px;padding:8px 2px;min-height:56px;color:#888}
+.nav button span{font-size:11px}.nav i{font-style:normal}.nav button.act{color:#ff4a3a;background:#1f1010}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#2e7d32;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;transition:.25s;pointer-events:none;z-index:8;max-width:90%;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+</style></head><body><div class="w">
+<div class="hd"><svg class="logo" viewBox="0 0 58 30"><defs><radialGradient id="rg"><stop offset="0" stop-color="#ff6a50"/><stop offset=".6" stop-color="#e01616"/><stop offset="1" stop-color="#700000"/></radialGradient></defs><g id="e"><path d="M2 15C9 3 19 3 26 15C19 27 9 27 2 15Z" fill="#1a0505" stroke="#e01616" stroke-width="1.5"/><ellipse cx="14" cy="15" rx="6.5" ry="6.5" fill="url(#rg)"/><ellipse cx="14" cy="15" rx="1.3" ry="5.5" fill="#000"/></g><use href="#e" x="30"/></svg><b class="ttl">Red Eyes</b><button id="syncBtn" title="Синхронізувати">⟳</button></div>
+<div class="r"><span id="badge" class="m"></span><span id="st" class="m" style="margin-left:auto">Готово</span></div>
+<div id="v-s" class="v">
+<div class="r"><select id="lang"><option value="uk-UA">uk</option><option value="ru-RU">ru</option><option value="en-US">en</option></select>
+<select id="kind"><option value="multi">Все</option><option value="movie">Фільми</option><option value="tv">Серіали</option></select></div>
+<div class="r"><input id="q" placeholder="Назва фільму чи серіалу…" enterkeyhint="search"/><button id="findBtn" class="p">Знайти</button></div>
+<div id="sr" class="g"></div>
+<details style="margin-top:12px"><summary>Додати вручну</summary><div class="r"><input id="mt" placeholder="Назва"/><input id="my" type="number" placeholder="Рік" style="max-width:90px"/><input id="mg" placeholder="Жанр"/>
+<select id="mk"><option value="movie">Фільм</option><option value="tv">Серіал</option></select><input id="mp" placeholder="URL постера"/><button id="addM" class="p">+ Додати</button></div></details>
+</div>
+<div id="v-c" class="v">
+<div class="r"><input id="name" placeholder="Ваше ім'я"/><select id="actor"><option value="me">Я (me)</option><option value="friend">Друг (friend)</option></select></div>
+<div class="r"><input id="tmdb" placeholder="TMDB API Key (v3)"/></div>
+<div class="r"><input id="url" placeholder="Apps Script URL (…/exec)"/><input id="key" placeholder="Секрет"/></div>
+<div class="r"><button id="saveCfg" class="p">Зберегти і синхронізувати</button><button id="expB">Експорт</button><button id="impB">Імпорт</button><input id="impF" type="file" accept="application/json" hidden/></div>
+</div>
+<div id="list" class="g"></div></div>
+<div id="toast"></div>
+<nav class="nav"><button data-t="s">🔍<span>Пошук</span></button><button data-t="w">❤️<span>Обрані (<i id="cW">0</i>)</span></button><button data-t="d">✅<span>Переглянуті (<i id="cD">0</i>)</span></button><button data-t="c">⚙️<span>Налаштування</span></button></nav>
+<div id="mbg" class="mbg"><div class="mb"><div class="r"><b id="mtit">Інфо</b><button id="mcls" style="margin-left:auto">Закрити</button></div><div id="mst" class="m"></div><div id="mbody"></div></div></div>
+<script>
+const K="wl2",CK="wl2c",PK="wl2p",RT=["крінж","нормас","топчик"],now=()=>Date.now();
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+let cfg={name:"",actor:"me",tmdb:"",url:"",key:"",...ld(CK,{})},db={movies:[],names:{},...ld(K,{})},pc=ld(PK,{}),tab="w",busy=false,timer,sr=[],gm={};
+const $=id=>document.getElementById(id),setS=t=>$("st").textContent=t;let tt;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2500)}
+function show(t){tab=t;["s","c"].forEach(k=>$("v-"+k).style.display=t===k?"":"none");$("list").style.display=(t==="w"||t==="d")?"":"none";render();scrollTo(0,0)}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ph=t=>`https://placehold.co/300x450/222/eee?text=${encodeURIComponent((t||"No Img").slice(0,16))}`;
+const nameOf=k=>db.names?.[k]?.v||(k==="me"?"Я":"Друг");
+const T=(p,q="")=>fetch(`https://api.themoviedb.org/3/${p}?api_key=${cfg.tmdb}${q}`).then(r=>{if(!r.ok)throw new Error("TMDB "+r.status);return r.json()});
+
+// ---- merge (та сама логіка в Code.gs) ----
+function mergeDocs(a,b){const mv=new Map();
+ for(const x of[...(a.movies||[]),...(b.movies||[])]){const p=mv.get(x.id);if(!p){mv.set(x.id,x);continue}
+  const n=(x.u||0)>(p.u||0)?x:p,o=n===x?p:x,r={};
+  for(const k of["me","friend"]){const A=x.r?.[k],B=p.r?.[k];r[k]=(A?.t||0)>=(B?.t||0)?A:B}
+  mv.set(x.id,{...o,...n,r})}
+ const names={};for(const k of["me","friend"]){const A=a.names?.[k],B=b.names?.[k];names[k]=(A?.t||0)>=(B?.t||0)?A:B}
+ return{movies:[...mv.values()],names}}
+
+// ---- збереження та синхронізація ----
+function store(){localStorage.setItem(K,JSON.stringify(db));localStorage.setItem(CK,JSON.stringify(cfg))}
+function save(){store();render();clearTimeout(timer);timer=setTimeout(sync,2000)}
+async function sync(){if(!cfg.url||!cfg.key||busy)return;busy=true;setS("Синхронізація…");
+ try{const r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({k:cfg.key,doc:db})});
+  const j=await r.json();if(j.error)throw new Error(j.error);
+  db=mergeDocs(db,j);store();render();setS("✓ "+new Date().toTimeString().slice(0,5))}
+ catch(e){setS("Офлайн: "+e.message)}finally{busy=false}}
+
+// ---- дії ----
+const get=id=>db.movies.find(m=>m.id===id);
+function addItem(o){const id=o.tmdbId?o.kind+"_"+o.tmdbId:"m_"+now().toString(36)+Math.random().toString(36).slice(2,5),ex=get(id);
+ if(ex&&!ex.del){toast("Вже є: "+o.title);return false}
+ const m={id,tmdbId:o.tmdbId||null,kind:o.kind,title:o.title,year:o.year||null,genre:o.genre||"Інше",poster:o.poster||ph(o.title),status:"w",del:0,u:now(),r:ex?.r||{}};
+ if(ex)Object.assign(ex,m);else db.movies.push(m);save();toast("✓ Додано в «Обрані»: "+o.title);return true}
+function rate(m,v){const a=cfg.actor,cur=m.r?.[a]?.v;m.r={...m.r,[a]:{v:cur===v?null:v,t:now()}};if(cur!==v)m.status="d";m.u=now();save()}
+function setSt(m,s){m.status=s;m.u=now();save()}
+function del(m){m.del=1;m.u=now();save()}
+
+function render(){const L=db.movies.filter(m=>!m.del),w=L.filter(m=>m.status==="w"),d=L.filter(m=>m.status==="d");
+ $("cW").textContent=w.length;$("cD").textContent=d.length;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("act",b.dataset.t===tab));
+ $("badge").textContent=nameOf(cfg.actor)+" ("+cfg.actor+")";
+ const arr=(tab==="w"?w:d).sort((a,b)=>b.u-a.u),a=cfg.actor;
+ $("list").innerHTML=arr.length?arr.map(m=>`<div class="c"><img loading="lazy" src="${esc(m.poster)}"/><div class="b"><b>${esc(m.title)}</b>
+ <span class="m">${m.year||""} ${m.genre?"• "+esc(m.genre):""}</span>
+ <span class="m">${esc(nameOf("me"))}: ${esc(m.r?.me?.v||"—")}<br>${esc(nameOf("friend"))}: ${esc(m.r?.friend?.v||"—")}</span>
+ <div class="r">${RT.map(v=>`<button class="${m.r?.[a]?.v===v?"on":""}" data-a="r" data-v="${v}" data-id="${esc(m.id)}">${v}</button>`).join("")}</div>
+ <div class="r"><button data-a="i" data-id="${esc(m.id)}">Інфо</button>${tab==="w"?`<button class="p" data-a="d" data-id="${esc(m.id)}">Переглянув</button>`:`<button data-a="w" data-id="${esc(m.id)}">У бажання</button>`}<button data-a="x" data-id="${esc(m.id)}">✕</button></div></div></div>`).join(""):'<div class="m">Порожньо</div>'}
+
+// ---- пошук ----
+async function genres(lang){for(const k of["movie","tv"]){const key=k+lang;if(gm[key])continue;const j=await T(`genre/${k}/list`,`&language=${lang}`);gm[key]=Object.fromEntries(j.genres.map(x=>[x.id,x.name]))}}
+async function qT(q,lang,kind){const j=await T(kind==="multi"?"search/multi":"search/"+kind,`&language=${lang}&query=${encodeURIComponent(q)}&include_adult=false`);return(j.results||[]).filter(x=>kind==="multi"?["movie","tv"].includes(x.media_type):true).map(x=>({...x,k:kind==="multi"?x.media_type:kind}))}
+async function doSearch(){const q=$("q").value.trim(),lang=$("lang").value,kind=$("kind").value;if(!q)return;if(!cfg.tmdb)return setS("Потрібен TMDB ключ");setS("Пошук…");
+ try{let res=await qT(q,lang,kind),L=lang;if(!res.length)for(const fb of["en-US","ru-RU","uk-UA"].filter(l=>l!==lang)){res=await qT(q,fb,kind);if(res.length){L=fb;break}}
+  await genres(L);sr=res.slice(0,8).map(x=>({kind:x.k,title:x.title||x.name||"Без назви",year:+(x.release_date||x.first_air_date||"").slice(0,4)||null,
+   genre:(x.genre_ids||[]).map(i=>gm[x.k+L]?.[i]).filter(Boolean).slice(0,2).join(", ")||"Інше",poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:ph(x.title||x.name),tmdbId:x.id}));
+  $("sr").innerHTML=sr.map((x,i)=>`<div class="c"><img src="${esc(x.poster)}"/><div class="b"><b>${esc(x.title)}</b><span class="m">${x.year||""} • ${esc(x.genre)}</span><button class="p" data-i="${i}">+ Бажання</button></div></div>`).join("");setS("Знайдено: "+sr.length)}
+ catch(e){setS("Помилка: "+e.message)}}
+
+// ---- інфо про команду ----
+const ageOf=(b,d)=>{if(!b)return null;const s=new Date(b),e=d?new Date(d):new Date();if(isNaN(s))return null;let y=e.getFullYear()-s.getFullYear();if(e.getMonth()<s.getMonth()||(e.getMonth()===s.getMonth()&&e.getDate()<s.getDate()))y--;return y};
+async function height(q){try{const j=await(await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${q}&props=claims&format=json&origin=*`)).json();const v=j.entities?.[q]?.claims?.P2048?.[0]?.mainsnak?.datavalue?.value;if(!v)return"—";const a=Math.abs(parseFloat(v.amount));return Math.round(v.unit.endsWith("Q174728")?a:a*100)+" см"}catch{return"—"}}
+async function person(id,fb){const ck=id+$("lang").value;if(pc[ck]&&now()-pc[ck].t<6048e5)return pc[ck].d;
+ const p=await T("person/"+id,`&language=${$("lang").value}&append_to_response=external_ids`),q=p.external_ids?.wikidata_id;
+ const d={name:p.name||fb,photo:p.profile_path?"https://image.tmdb.org/t/p/w185"+p.profile_path:ph(p.name),b:p.birthday||"—",age:ageOf(p.birthday,p.deathday),dead:!!p.deathday,pob:p.place_of_birth||"—",h:q?await height(q):"—"};
+ pc[ck]={t:now(),d};try{localStorage.setItem(PK,JSON.stringify(pc))}catch{}return d}
+async function info(m){$("mtit").textContent=m.title+(m.year?` (${m.year})`:"");$("mbody").innerHTML="";$("mst").textContent="Завантаження…";$("mbg").classList.add("open");
+ if(!cfg.tmdb)return $("mst").textContent="Потрібен TMDB ключ";
+ try{let id=m.tmdbId;if(!id){id=(await qT(m.title,$("lang").value,m.kind))[0]?.id;if(!id)return $("mst").textContent="Не знайдено в TMDB"}
+  const j=await T(`${m.kind}/${id}`,`&language=${$("lang").value}&append_to_response=credits`);
+  const dirs=m.kind==="tv"?(j.created_by||[]):(j.credits?.crew||[]).filter(c=>c.job==="Director");
+  const list=[...dirs.slice(0,2).map(x=>({id:x.id,fb:x.name,role:"Режисер"})),...(j.credits?.cast||[]).slice(0,6).map(x=>({id:x.id,fb:x.name,role:x.character?`Актор (${x.character})`:"Актор"}))];
+  const out=await Promise.all(list.map(async o=>({...o,d:await person(o.id,o.fb).catch(()=>({name:o.fb,photo:ph(o.fb),b:"—",pob:"—",h:"—"}))})));
+  $("mst").textContent="Осіб: "+out.length;
+  $("mbody").innerHTML=`<div class="pg">${out.map(({role,d})=>`<div class="pc"><img src="${esc(d.photo)}"/><div><b>${esc(d.name)}</b><div class="m">${esc(role)}</div><div class="m">${esc(d.b)}${d.age!=null?` (${d.dead?"† ":""}${d.age} р.)`:""}</div><div class="m">Зріст: ${esc(d.h)}</div><div class="m">${esc(d.pob)}</div></div></div>`).join("")}</div>`}
+ catch(e){$("mst").textContent="Помилка: "+e.message}}
+
+// ---- події ----
+$("list").onclick=e=>{const b=e.target.closest("button"),m=b&&get(b.dataset.id);if(!m)return;const a=b.dataset.a;
+ if(a==="r")rate(m,b.dataset.v);else if(a==="i")info(m);else if(a==="d")setSt(m,"d");else if(a==="w")setSt(m,"w");else if(a==="x"&&confirm("Видалити «"+m.title+"»?"))del(m)};
+$("sr").onclick=e=>{const b=e.target.closest("button");if(b&&addItem(sr[+b.dataset.i])){sr=[];$("sr").innerHTML="";$("q").value="";setS("Готово")}};
+$("saveCfg").onclick=()=>{cfg={name:$("name").value.trim(),actor:$("actor").value,tmdb:$("tmdb").value.trim(),url:$("url").value.trim(),key:$("key").value.trim()};
+ if(cfg.name&&db.names?.[cfg.actor]?.v!==cfg.name)db.names={...db.names,[cfg.actor]:{v:cfg.name,t:now()}};save();sync();toast("Збережено");if(cfg.tmdb)show("s")};
+$("findBtn").onclick=doSearch;$("q").onkeydown=e=>{if(e.key==="Enter")doSearch()};$("syncBtn").onclick=sync;
+document.querySelector(".nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)};
+$("mcls").onclick=()=>$("mbg").classList.remove("open");$("mbg").onclick=e=>{if(e.target===$("mbg"))$("mbg").classList.remove("open")};
+$("addM").onclick=()=>{const title=$("mt").value.trim();if(!title)return;addItem({title,year:+$("my").value||null,genre:$("mg").value.trim(),kind:$("mk").value,poster:$("mp").value.trim()});["mt","my","mg","mp"].forEach(i=>$(i).value="")};
+$("expB").onclick=async()=>{const f=new File([JSON.stringify(db,null,2)],"watchlist.json",{type:"application/json"});
+ if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch{}
+ const u=URL.createObjectURL(f),a=Object.assign(document.createElement("a"),{href:u,download:"watchlist.json"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4)};
+$("impB").onclick=()=>$("impF").click();
+$("impF").onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{db=mergeDocs(db,JSON.parse(r.result));save();setS("Імпортовано")}catch{setS("Помилка JSON")}};r.readAsText(f);e.target.value=""};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+$("name").value=cfg.name;$("actor").value=cfg.actor;$("tmdb").value=cfg.tmdb;$("url").value=cfg.url;$("key").value=cfg.key;
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage?.persist)navigator.storage.persist();
+show(cfg.tmdb?"s":"c");sync();
+</script></body></html>
