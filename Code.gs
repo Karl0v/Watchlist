@@ -1,7 +1,7 @@
 // Red Eyes — бекенд (Google Apps Script), версія з парами. Вставте замість старого коду.
 // SECRET залиште той самий. TMDB_KEY — ваш ключ TMDB (запрошені отримують його автоматично).
-const SECRET = "ВАШ_СЕКРЕТ";
-const TMDB_KEY = "ВАШ_TMDB_API_KEY";
+const SECRET = "Gendelf_1";
+const TMDB_KEY = "b7bfcce6f814b34b52a2c2c772e1c921";
 const P = PropertiesService.getScriptProperties();
 
 function fileFor_(l) {
