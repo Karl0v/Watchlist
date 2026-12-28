@@ -1,6 +1,6 @@
 // Google Apps Script: script.google.com -> Новий проєкт -> вставити -> Deploy -> Web app
 // Execute as: Me; Who has access: Anyone
-const SECRET = "ЗМІНИ_НА_СВІЙ_СЕКРЕТ";
+const SECRET = "Gendelf_1";
 const FILE = "watchlist.json";
 
 function file_() {
